@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>River Rush - Boat Adventure UI Preview</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src='//libtl.com/sdk.js' data-zone='12401858' data-sdk='show_12401858'></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Teko:wght@700&display=swap" rel="stylesheet">
@@ -2061,6 +2063,60 @@
       height: clamp(18px, 2vw, 22px);
       fill: #fff;
     }
+    .gameover-ad-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-top: 10px;
+      z-index: 2;
+    }
+    .btn-gameover-ad {
+      flex: 1;
+      height: clamp(42px, 4.8vw, 52px);
+      background: linear-gradient(180deg, #ffae19 0%, #e07b00 90%, #994d00 100%);
+      border: 3px solid #994d00;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: clamp(13px, 1.5vw, 16px);
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(224, 123, 0, 0.4);
+      cursor: pointer;
+    }
+    .btn-gameover-ad.btn-double {
+      background: linear-gradient(180deg, #a84ef0 0%, #6d1cb8 90%, #3d0b6e 100%);
+      border-color: #3d0b6e;
+      box-shadow: 0 6px 16px rgba(109, 28, 184, 0.4);
+    }
+    .btn-gameover-ad:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+    .btn-gameover-share {
+      flex: 0.9;
+      height: clamp(48px, 5.5vw, 60px);
+      background: linear-gradient(180deg, #2aabee 0%, #1682be 90%, #0b4f75 100%);
+      border: 3px solid #0b4f75;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: clamp(14px, 1.6vw, 18px);
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(22, 130, 190, 0.4);
+      cursor: pointer;
+    }
+    .btn-gameover-share svg {
+      width: clamp(18px, 2vw, 22px);
+      height: clamp(18px, 2vw, 22px);
+      fill: #fff;
+    }
 
     /* Collision Impact Vignette Overlay */
     .hit-flash-overlay {
@@ -2803,6 +2859,10 @@
           <img src="assets/ui/Icon_Crown.png" alt="Leaderboard">
           <span>Leaderboard</span>
         </button>
+        <button class="square-util-btn" onclick="shareRiverRush()" id="btn-invite-menu" title="Invite Friends on Telegram">
+          <span style="font-size: clamp(20px, 2.2vw, 26px); line-height: 1;">📣</span>
+          <span>Invite</span>
+        </button>
         <button class="square-util-btn" onclick="playClick(); toast('More games coming soon')">
           <img src="assets/ui/Icon_Lock.png" alt="More Games">
           <span>More Games</span>
@@ -3137,10 +3197,23 @@
             </div>
           </div>
 
+          <div class="gameover-ad-row">
+            <button class="btn-gameover-ad" id="btn-gameover-revive" onclick="reviveWithAd()">
+              <span>❤️ REVIVE (AD)</span>
+            </button>
+            <button class="btn-gameover-ad btn-double" id="btn-gameover-double" onclick="doubleCoinsWithAd()">
+              <span>🪙 2X COINS (AD)</span>
+            </button>
+          </div>
+
           <div class="gameover-buttons-row">
             <button class="btn-gameover-home" onclick="switchScreen('main-menu')">
               <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
               <span>HOME</span>
+            </button>
+            <button class="btn-gameover-share" onclick="shareRiverRush()">
+              <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+              <span>INVITE</span>
             </button>
             <button class="btn-gameover-restart" onclick="restartGame()">
               <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
@@ -6486,6 +6559,15 @@
         onGameOverPhase7();
       }
 
+      const reviveBtn = document.getElementById('btn-gameover-revive');
+      if (reviveBtn) {
+        reviveBtn.disabled = !!revivedThisRun;
+      }
+      const doubleBtn = document.getElementById('btn-gameover-double');
+      if (doubleBtn) {
+        doubleBtn.disabled = !!coinsDoubledThisRun || collectedCoins <= 0;
+      }
+
       switchScreen('gameover');
     }
 
@@ -7682,6 +7764,8 @@
       currentDistance = 0;
       collectedCoins = 0;
       playerLives = 3;
+      revivedThisRun = false;
+      coinsDoubledThisRun = false;
       boatTargetX = 0;
       boatCurrentX = 0;
       steerDir = 0;
@@ -8562,8 +8646,134 @@
       toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2000);
     }
 
+    let revivedThisRun = false;
+    let coinsDoubledThisRun = false;
+
+    function showMonetagRewarded(onReward) {
+      if (typeof window.show_12401858 !== 'function') {
+        toast('Ad unavailable right now');
+        return;
+      }
+      let settled = false;
+      const grant = () => {
+        if (settled) return;
+        settled = true;
+        if (typeof onReward === 'function') onReward();
+      };
+      try {
+        const res = window.show_12401858();
+        if (res && typeof res.then === 'function') {
+          res.then(grant).catch(() => {
+            try {
+              const fallback = window.show_12401858('pop');
+              if (fallback && typeof fallback.then === 'function') {
+                fallback.then(grant).catch(() => {
+                  toast('Ad skipped or unavailable');
+                });
+              } else {
+                grant();
+              }
+            } catch (err) {
+              toast('Ad skipped or unavailable');
+            }
+          });
+        } else {
+          grant();
+        }
+      } catch (e) {
+        try {
+          const fallback = window.show_12401858('pop');
+          if (fallback && typeof fallback.then === 'function') {
+            fallback.then(grant).catch(() => {
+              toast('Ad skipped or unavailable');
+            });
+          } else {
+            grant();
+          }
+        } catch (err) {
+          toast('Ad skipped or unavailable');
+        }
+      }
+    }
+
+    function reviveWithAd() {
+      playClick();
+      if (revivedThisRun) {
+        toast('Already revived this run');
+        return;
+      }
+      showMonetagRewarded(() => {
+        revivedThisRun = true;
+        playerLives = 1;
+        invulnerableTimer = 2.5;
+        steerDir = 0;
+        keysPressed.left = false;
+        keysPressed.right = false;
+        const livesEl = document.getElementById('hud-lives-val');
+        if (livesEl) livesEl.innerText = '1';
+        const reviveBtn = document.getElementById('btn-gameover-revive');
+        if (reviveBtn) reviveBtn.disabled = true;
+        switchScreen('hud');
+        toast('Revived! +1 Life');
+      });
+    }
+
+    function doubleCoinsWithAd() {
+      playClick();
+      if (coinsDoubledThisRun || collectedCoins <= 0) return;
+      showMonetagRewarded(() => {
+        coinsDoubledThisRun = true;
+        const bonus = collectedCoins;
+        userCoins += bonus;
+        SafeStorage.setItem('river_rush_user_coins', userCoins.toString());
+        if (typeof updateAllCoinDisplays === 'function') updateAllCoinDisplays();
+        const doubledTotal = collectedCoins * 2;
+        const goCoinsEl = document.getElementById('go-coins-val');
+        if (goCoinsEl) goCoinsEl.innerText = `${doubledTotal}`;
+        const goBankedEl = document.getElementById('go-coins-banked');
+        if (goBankedEl) goBankedEl.innerText = doubledTotal.toLocaleString();
+        const doubleBtn = document.getElementById('btn-gameover-double');
+        if (doubleBtn) doubleBtn.disabled = true;
+        toast(`+${bonus} Bonus Coins Added!`);
+      });
+    }
+
+    function shareRiverRush() {
+      playClick();
+      const shareUrl = 'https://t.me/TapZoneArcadeBot/riverrush';
+      const shareText = 'Play River Rush on Telegram! Ride the rapids and beat my distance!';
+      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+      try {
+        if (window.Telegram?.WebApp?.openTelegramLink) {
+          window.Telegram.WebApp.openTelegramLink(tgShareUrl);
+          return;
+        }
+      } catch (e) {}
+      window.open(tgShareUrl, '_blank', 'noopener,noreferrer');
+    }
+
     // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        window.Telegram?.WebApp?.ready?.();
+        window.Telegram?.WebApp?.expand?.();
+      } catch (e) {}
+
+      try {
+        if (typeof window.show_12401858 === 'function') {
+          Promise.resolve(window.show_12401858({
+            type: 'inApp',
+            inAppSettings: {
+              frequency: 2,
+              capping: 0.1,
+              interval: 30,
+              timeout: 5,
+              everyPage: false
+            }
+          })).catch(() => {});
+        }
+      } catch (e) {}
+
       init3D();
       setupSteerButton('btn-steer-l', -1);
       setupSteerButton('btn-steer-r', 1);
