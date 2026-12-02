@@ -2863,8 +2863,8 @@
           <span style="font-size: clamp(20px, 2.2vw, 26px); line-height: 1;">📣</span>
           <span>Invite</span>
         </button>
-        <button class="square-util-btn" onclick="playClick(); toast('More games coming soon')">
-          <img src="assets/ui/Icon_Lock.png" alt="More Games">
+        <button class="square-util-btn" onclick="openArcadeLobby()" id="btn-more-games-menu" title="More Games on TapZone Arcade">
+          <span style="font-size: clamp(20px, 2.2vw, 26px); line-height: 1;">🎮</span>
           <span>More Games</span>
         </button>
       </div>
@@ -8750,6 +8750,18 @@
         }
       } catch (e) {}
       window.open(tgShareUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function openArcadeLobby() {
+      playClick();
+      const arcadeUrl = 'https://t.me/TapZoneArcadeBot/arcade';
+      try {
+        if (window.Telegram?.WebApp?.openTelegramLink) {
+          window.Telegram.WebApp.openTelegramLink(arcadeUrl);
+          return;
+        }
+      } catch (e) {}
+      window.open(arcadeUrl, '_blank', 'noopener,noreferrer');
     }
 
     // Initialize on load
