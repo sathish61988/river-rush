@@ -8649,22 +8649,62 @@
     let revivedThisRun = false;
     let coinsDoubledThisRun = false;
 
-    function showMonetagRewarded(onReward) {
+    const ADSGRAM_BLOCK_ID = '63871';
+
+    function getAdsgramBlockId() {
+      try {
+        const qBlock = new URLSearchParams(window.location.search).get('blockId');
+        if (qBlock && qBlock.trim()) return String(qBlock.trim());
+      } catch (_) {}
+      return String(ADSGRAM_BLOCK_ID);
+    }
+
+    function showRewardedAd(onReward, onError) {
+      const initData = window.Telegram?.WebApp?.initData;
+      if (!initData || typeof initData !== 'string' || !initData.trim()) {
+        toast('Ads are only available inside Telegram.');
+        if (typeof onError === 'function') onError(new Error('missing_init_data'));
+        return Promise.resolve(false);
+      }
+      if (!window.Adsgram || typeof window.Adsgram.init !== 'function') {
+        toast('Ads are currently unavailable. Try again in a moment.');
+        if (typeof onError === 'function') onError(new Error('adsgram_unavailable'));
+        return Promise.resolve(false);
+      }
       let settled = false;
-      const grant = () => {
+      const grant = (result) => {
         if (settled) return;
         settled = true;
-        if (typeof onReward === 'function') onReward();
+        if (typeof onReward === 'function') onReward(result);
       };
-      const adController = window.Adsgram ? window.Adsgram.init({ blockId: "63871" }) : null;
-      if (adController) {
-        adController.show()
-          .then(grant)
-          .catch(() => {
-            toast('Ad skipped or unavailable');
+      try {
+        const adController = window.Adsgram.init({ blockId: getAdsgramBlockId() });
+        if (!adController || typeof adController.show !== 'function') {
+          throw new Error('adsgram_controller_invalid');
+        }
+        return Promise.resolve(adController.show())
+          .then((result) => {
+            if (result && result.done === false) {
+              if (typeof onError === 'function') onError(new Error('ad_skipped'));
+              return false;
+            }
+            grant(result);
+            return true;
+          })
+          .catch((err) => {
+            console.error(err);
+            const msg = err?.description
+              ? `⏳ ${err.description}`
+              : 'Ads are currently unavailable. Try again in a moment.';
+            toast(msg);
+            if (typeof onError === 'function') onError(err);
+            return false;
           });
-      } else {
-        toast('Ad unavailable right now');
+      } catch (err) {
+        console.error(err);
+        toast('Ads are currently unavailable. Try again in a moment.');
+        if (typeof onError === 'function') onError(err);
+        return Promise.resolve(false);
       }
     }
 
@@ -8674,7 +8714,7 @@
         toast('Already revived this run');
         return;
       }
-      showMonetagRewarded(() => {
+      showRewardedAd(() => {
         revivedThisRun = true;
         playerLives = 1;
         invulnerableTimer = 2.5;
@@ -8693,7 +8733,7 @@
     function doubleCoinsWithAd() {
       playClick();
       if (coinsDoubledThisRun || collectedCoins <= 0) return;
-      showMonetagRewarded(() => {
+      showRewardedAd(() => {
         coinsDoubledThisRun = true;
         const bonus = collectedCoins;
         userCoins += bonus;
