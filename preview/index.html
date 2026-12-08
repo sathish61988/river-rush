@@ -6755,28 +6755,52 @@
       } catch (_) {}
       return 'web_' + Math.random().toString(36).slice(2, 10);
     }
+    let isFirebaseCoinsLoaded = false;
+    let serverCoins = 0;
     let _lastSyncedRtdbCoins = null;
+    function writeLastCoinSource(uid, delta, before, after) {
+      try {
+        if (!uid) return;
+        const metaUrl = `https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app/users/${encodeURIComponent(uid)}/lastCoinSource.json`;
+        fetch(metaUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ repo: 'river-rush', delta, before, after, ts: Date.now() }),
+          keepalive: true,
+        }).catch(() => {});
+      } catch (_) {}
+    }
     function syncCoinsToRTDB(coinsVal) {
       try {
         const uid = getPlayerUid();
         if (!uid) return;
         const targetVal = Math.max(0, Math.floor(Number(coinsVal) || 0));
         const url = `https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app/users/${encodeURIComponent(uid)}/coins.json`;
-        if (_lastSyncedRtdbCoins === null) {
+        if (!isFirebaseCoinsLoaded || _lastSyncedRtdbCoins === null) {
           // Do not overwrite live Firebase balance with un-synced local state
           loadCoinsFromRTDB();
           return;
         }
         const delta = targetVal - _lastSyncedRtdbCoins;
+        if (!Number.isFinite(delta) || delta === 0 || delta > 600) {
+          if (delta > 600) {
+            userCoins = _lastSyncedRtdbCoins;
+            SafeStorage.setItem('river_rush_user_coins', userCoins.toString());
+            if (typeof updateAllCoinDisplays === 'function') updateAllCoinDisplays();
+          }
+          return;
+        }
         fetch(url, { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .then((remote) => {
             const base = (typeof remote === 'number' && !isNaN(remote)) ? Math.max(0, Math.floor(remote)) : _lastSyncedRtdbCoins;
             const next = Math.max(0, base + delta);
             _lastSyncedRtdbCoins = next;
+            serverCoins = next;
             userCoins = next;
             SafeStorage.setItem('river_rush_user_coins', userCoins.toString());
             if (typeof updateAllCoinDisplays === 'function') updateAllCoinDisplays();
+            writeLastCoinSource(uid, delta, base, next);
             return fetch(url, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
@@ -6795,13 +6819,13 @@
         const res = await fetch(`https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app/users/${encodeURIComponent(uid)}/coins.json`, { cache: 'no-store' });
         if (!res.ok) return;
         const remote = await res.json();
-        const remoteNum = (typeof remote === 'number' && !isNaN(remote)) ? Math.max(0, Math.floor(remote)) : null;
-        if (remoteNum !== null) {
-          _lastSyncedRtdbCoins = remoteNum;
-          userCoins = remoteNum;
-          SafeStorage.setItem('river_rush_user_coins', userCoins.toString());
-          if (typeof updateAllCoinDisplays === 'function') updateAllCoinDisplays();
-        }
+        const remoteNum = (typeof remote === 'number' && !isNaN(remote)) ? Math.max(0, Math.floor(remote)) : 0;
+        serverCoins = remoteNum;
+        _lastSyncedRtdbCoins = remoteNum;
+        isFirebaseCoinsLoaded = true;
+        userCoins = remoteNum;
+        SafeStorage.setItem('river_rush_user_coins', userCoins.toString());
+        if (typeof updateAllCoinDisplays === 'function') updateAllCoinDisplays();
       } catch (_) {}
     }
 
@@ -7597,7 +7621,7 @@
     let selectedBoatIdx = 0;
     let userCoins = (() => {
       const stored = SafeStorage.getItem('river_rush_user_coins');
-      return (stored !== null && !isNaN(parseInt(stored, 10))) ? parseInt(stored, 10) : 12350;
+      return (stored !== null && !isNaN(parseInt(stored, 10))) ? parseInt(stored, 10) : 0;
     })();
 
     function initBoatsState() {
