@@ -3124,7 +3124,7 @@
         <div class="coin-counter-pill">
           <img src="assets/ui/Icon_Coin.png" alt="Coins">
           <span id="boat-select-coins">12,350</span>
-          <button class="btn-plus-green" onclick="addCoins(500)">+</button>
+          <button class="btn-plus-green" onclick="claimFreeCoinBonusWithAd()" title="Watch Ad for +500 Free Coins">+</button>
         </div>
       </div>
 
@@ -3514,7 +3514,7 @@
         <div class="coin-counter-pill">
           <img src="assets/ui/Icon_Coin.png" alt="Coins">
           <span id="upgrades-coins-val">12,350</span>
-          <button class="btn-plus-green" onclick="addCoins(500)">+</button>
+          <button class="btn-plus-green" onclick="claimFreeCoinBonusWithAd()" title="Watch Ad for +500 Free Coins">+</button>
         </div>
       </div>
 
@@ -6743,12 +6743,68 @@
         const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
         if (tgId) return String(tgId);
         const q = new URLSearchParams(window.location.search).get('uid');
-        if (q && q.trim()) return q.trim();
-        const ls = localStorage.getItem('tz_verified_uid');
-        if (ls && ls.trim()) return ls.trim();
+        if (q && q.trim() && q.trim() !== 'guest_browser') {
+          try { localStorage.setItem('tz_uid', q.trim()); } catch (_) {}
+          return q.trim();
+        }
+        const ls = localStorage.getItem('tz_verified_uid') || localStorage.getItem('tz_uid');
+        if (ls && ls.trim() && ls.trim() !== 'guest_browser') return ls.trim();
+        const generated = 'web_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('tz_uid', generated);
+        return generated;
       } catch (_) {}
-      return '';
+      return 'web_' + Math.random().toString(36).slice(2, 10);
     }
+    let _lastSyncedRtdbCoins = null;
+    function syncCoinsToRTDB(coinsVal) {
+      try {
+        const uid = getPlayerUid();
+        if (!uid) return;
+        const targetVal = Math.max(0, Math.floor(Number(coinsVal) || 0));
+        const url = `https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app/users/${encodeURIComponent(uid)}/coins.json`;
+        if (_lastSyncedRtdbCoins === null) {
+          // Do not overwrite live Firebase balance with un-synced local state
+          loadCoinsFromRTDB();
+          return;
+        }
+        const delta = targetVal - _lastSyncedRtdbCoins;
+        fetch(url, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((remote) => {
+            const base = (typeof remote === 'number' && !isNaN(remote)) ? Math.max(0, Math.floor(remote)) : _lastSyncedRtdbCoins;
+            const next = Math.max(0, base + delta);
+            _lastSyncedRtdbCoins = next;
+            userCoins = next;
+            SafeStorage.setItem('river_rush_user_coins', userCoins.toString());
+            if (typeof updateAllCoinDisplays === 'function') updateAllCoinDisplays();
+            return fetch(url, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(next),
+              keepalive: true,
+            });
+          })
+          .catch(() => {});
+      } catch (_) {}
+    }
+
+    async function loadCoinsFromRTDB() {
+      try {
+        const uid = getPlayerUid();
+        if (!uid) return;
+        const res = await fetch(`https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app/users/${encodeURIComponent(uid)}/coins.json`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const remote = await res.json();
+        const remoteNum = (typeof remote === 'number' && !isNaN(remote)) ? Math.max(0, Math.floor(remote)) : null;
+        if (remoteNum !== null) {
+          _lastSyncedRtdbCoins = remoteNum;
+          userCoins = remoteNum;
+          SafeStorage.setItem('river_rush_user_coins', userCoins.toString());
+          if (typeof updateAllCoinDisplays === 'function') updateAllCoinDisplays();
+        }
+      } catch (_) {}
+    }
+
     function reportLiveWinner(gameTitle, rewardText, eventKey) {
       try {
         if (!rewardText) return;
@@ -6789,6 +6845,7 @@
       if (collectedCoins > 0) {
         userCoins += collectedCoins;
         SafeStorage.setItem('river_rush_user_coins', userCoins.toString());
+        syncCoinsToRTDB(userCoins);
         if (typeof updateAllCoinDisplays === 'function') updateAllCoinDisplays();
         const goBankedEl = document.getElementById('go-coins-banked');
         if (goBankedEl) goBankedEl.innerText = collectedCoins.toLocaleString();
@@ -7684,6 +7741,7 @@
           b.unlocked = true;
           selectedBoatIdx = currentBoatIdx;
           SafeStorage.setItem('river_rush_user_coins', userCoins.toString());
+          syncCoinsToRTDB(userCoins);
           const unlockedList = boatsDB.map((boat, i) => boat.unlocked ? i : -1).filter(i => i >= 0);
           SafeStorage.setJSON('river_rush_unlocked_boats_v1', unlockedList);
           SafeStorage.setItem('river_rush_selected_boat_v1', selectedBoatIdx.toString());
@@ -7715,6 +7773,7 @@
       playCoin();
       userCoins += amount;
       SafeStorage.setItem('river_rush_user_coins', userCoins.toString());
+      syncCoinsToRTDB(userCoins);
       updateAllCoinDisplays();
       toast(`+${amount.toLocaleString()} Coins!`);
     }
@@ -7856,6 +7915,7 @@
       userCoins -= cost;
       upgradesState[category] = curLvl + 1;
       SafeStorage.setItem('river_rush_user_coins', userCoins.toString());
+      syncCoinsToRTDB(userCoins);
       SafeStorage.setJSON('river_rush_upgrades_v1', upgradesState);
       updateAllCoinDisplays();
       renderUpgradesScreen();
@@ -9396,6 +9456,7 @@
         const bonus = collectedCoins;
         userCoins += bonus;
         SafeStorage.setItem('river_rush_user_coins', userCoins.toString());
+        syncCoinsToRTDB(userCoins);
         if (typeof updateAllCoinDisplays === 'function') updateAllCoinDisplays();
         const doubledTotal = collectedCoins * 2;
         const goCoinsEl = document.getElementById('go-coins-val');
@@ -9404,7 +9465,17 @@
         if (goBankedEl) goBankedEl.innerText = doubledTotal.toLocaleString();
         const doubleBtn = document.getElementById('btn-gameover-double');
         if (doubleBtn) doubleBtn.disabled = true;
+        reportLiveWinner('River Rush', `+${bonus} 🪙`, `rr_double_${Math.floor(currentDistance)}_${bonus}_${Date.now()}`);
         toast(`+${bonus} Bonus Coins Added!`);
+      });
+    }
+
+    function claimFreeCoinBonusWithAd() {
+      playClick();
+      showRewardedAd(() => {
+        const bonus = 500;
+        addCoins(bonus);
+        reportLiveWinner('River Rush', `+${bonus} 🪙`, `rr_free_bonus_${Date.now()}`);
       });
     }
 
@@ -9424,22 +9495,38 @@
 
     function openArcadeLobby() {
       playClick();
-      const arcadeUrl = 'https://t.me/TapZoneArcadeBot/arcade';
+      const baseLobby = 'https://tapzone-arcade-lobby.vercel.app';
+      let targetUrl = baseLobby;
       try {
-        if (window.Telegram?.WebApp?.openTelegramLink) {
-          window.Telegram.WebApp.openTelegramLink(arcadeUrl);
-          return;
+        const u = new URL(baseLobby);
+        const uid = getPlayerUid();
+        const uname = getPlayerDisplayName();
+        if (uid) u.searchParams.set('uid', uid);
+        if (uname && uname !== 'Player') u.searchParams.set('uname', uname);
+        if (typeof userCoins === 'number' && !isNaN(userCoins)) {
+          u.searchParams.set('coins', String(Math.max(0, Math.floor(userCoins))));
         }
-      } catch (e) {}
-      window.open(arcadeUrl, '_blank', 'noopener,noreferrer');
+        const fullHash = window.__tzAdsgram && typeof window.__tzAdsgram.getFullHash === 'function'
+          ? window.__tzAdsgram.getFullHash()
+          : '';
+        if (fullHash) u.hash = fullHash;
+        targetUrl = u.toString();
+      } catch (_) {}
+      window.location.href = targetUrl;
     }
 
     // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
       try {
-        window.Telegram?.WebApp?.ready?.();
-        window.Telegram?.WebApp?.expand?.();
+        const tgApp = window.Telegram?.WebApp;
+        tgApp?.ready?.();
+        tgApp?.expand?.();
+        if (tgApp?.BackButton) {
+          tgApp.BackButton.show();
+          tgApp.BackButton.onClick(openArcadeLobby);
+        }
       } catch (e) {}
+      loadCoinsFromRTDB();
 
       init3D();
       setupSteerButton('btn-steer-l', -1);
