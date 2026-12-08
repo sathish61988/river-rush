@@ -196,6 +196,7 @@
         overflow: hidden !important;
         width: 100vw !important;
         height: 100vh !important;
+        height: 100dvh !important;
       }
       #dev-toolbar {
         display: none !important;
@@ -206,8 +207,10 @@
         left: 0 !important;
         width: 100vw !important;
         height: 100vh !important;
+        height: 100dvh !important;
         max-width: 100vw !important;
         max-height: 100vh !important;
+        max-height: 100dvh !important;
         aspect-ratio: unset !important;
         border: none !important;
         border-radius: 0 !important;
@@ -1600,35 +1603,47 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: radial-gradient(circle at center, rgba(14, 30, 52, 0.98) 0%, rgba(5, 10, 18, 0.99) 100%);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      height: 100dvh;
+      background: radial-gradient(circle at 50% 30%, rgba(16, 40, 72, 0.96) 0%, rgba(5, 11, 22, 0.99) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       z-index: 10000;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       box-sizing: border-box;
       text-align: center;
     }
-    @media (orientation: portrait) and (max-width: 900px) {
-      body:not(.dismiss-rotate) #screen-rotate-prompt {
-        display: flex;
-      }
+    body.show-rotate-prompt #screen-rotate-prompt {
+      display: flex;
     }
     .rotate-card {
-      background: rgba(14, 28, 48, 0.92);
-      border: 2px solid #2d609c;
-      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.85), 0 0 30px rgba(45, 96, 156, 0.35);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(165deg, rgba(22, 48, 82, 0.94) 0%, rgba(10, 22, 40, 0.96) 100%);
+      border: 1.5px solid rgba(110, 190, 255, 0.45);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 36px rgba(45, 130, 220, 0.35);
       border-radius: 28px;
-      padding: 32px 24px;
-      max-width: 380px;
-      width: 90%;
+      padding: 30px 24px 24px;
+      max-width: 360px;
+      width: 92%;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 14px;
       animation: popIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    .rotate-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -20%;
+      width: 140%;
+      height: 46%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+      border-radius: 28px 28px 50% 50%;
     }
     .rotate-phone-anim {
       width: 80px;
@@ -2875,6 +2890,119 @@
       font-size: clamp(9.5px, 1.05vw, 11.5px) !important;
       font-weight: 800 !important;
     }
+
+    /* Compact Landscape HUD & 88vh Modal Fit */
+    .hud-lobby-pill, .hud-audio-pill {
+      cursor: pointer;
+      border-color: rgba(88, 164, 255, 0.55);
+      background: rgba(12, 26, 46, 0.86);
+      color: #e6f2ff;
+      transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .hud-lobby-pill:hover, .hud-audio-pill:hover {
+      background: rgba(24, 52, 90, 0.95);
+    }
+    .hud-audio-pill.muted {
+      opacity: 0.65;
+      border-color: rgba(255, 110, 110, 0.55);
+      color: #ffb8b8;
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      .top-left-hud {
+        top: 6px;
+        left: 8px;
+        gap: 5px;
+        max-width: calc(100vw - 92px);
+      }
+      .hud-status-cluster {
+        gap: 5px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .hud-status-cluster::-webkit-scrollbar {
+        display: none;
+      }
+      .hud-pill {
+        padding: 2px 8px;
+        font-size: 11px;
+        gap: 4px;
+        min-height: 26px;
+        white-space: nowrap;
+      }
+      .btn-pause-hud {
+        width: 30px;
+        height: 30px;
+      }
+      .hud-speedometer {
+        width: 60px;
+        height: 60px;
+        top: 6px;
+        right: 8px;
+      }
+      .speedo-digits {
+        font-size: 20px;
+        line-height: 19px;
+      }
+      .hud-nitro-gauge {
+        top: 70px;
+        right: 8px;
+      }
+      /* Start Screen & Modals fit within 88vh */
+      #screen-main-menu .main-logo-container {
+        max-height: 30vh;
+      }
+      #screen-main-menu .main-logo-container img {
+        max-height: 28vh;
+        width: auto;
+      }
+      #screen-main-menu .right-main-buttons {
+        max-height: 88vh;
+        gap: 8px;
+      }
+      #screen-main-menu .btn-play-large {
+        height: 52px;
+        font-size: 22px;
+      }
+      #screen-main-menu .btn-blue-main {
+        height: 40px;
+        font-size: 14px;
+      }
+      .pause-modal-card,
+      .gameover-modal-card,
+      .missions-modal-card {
+        max-height: 88vh !important;
+        overflow-y: auto;
+      }
+      .gameover-modal-card .wooden-banner {
+        width: min(230px, 60%);
+        margin-bottom: -10px;
+      }
+      .gameover-body-card {
+        padding: 14px 14px 10px;
+        gap: 3px;
+      }
+      .stat-huge-number {
+        font-size: 26px;
+        line-height: 28px;
+      }
+      .coin-result-row span {
+        font-size: 22px;
+      }
+      .gameover-ad-row,
+      .gameover-buttons-row {
+        margin-top: 8px;
+        gap: 8px;
+      }
+      .btn-gameover-home,
+      .btn-gameover-share,
+      .btn-gameover-restart,
+      .btn-gameover-ad {
+        height: 40px;
+        font-size: 12px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2892,9 +3020,9 @@
           <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm-6.76.74L3.78 6.2C4.46 7.97 4 10.42 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8z"/>
         </svg>
       </div>
-      <div class="rotate-title">ROTATE YOUR PHONE</div>
-      <div class="rotate-subtitle">River Rush is optimized for Landscape Mode. Turn your device horizontally for the full 3D steering experience!</div>
-      <button class="rotate-dismiss-btn" onclick="dismissRotatePrompt()">Play in Portrait Anyway</button>
+      <div class="rotate-title">ROTATE TO LANDSCAPE</div>
+      <div class="rotate-subtitle">River Rush is built for Landscape Mode. Turn your device horizontally for full-screen river racing and tilt steering!</div>
+      <button class="rotate-dismiss-btn" onclick="dismissRotatePrompt()">Continue in Portrait</button>
     </div>
   </div>
 
@@ -3086,6 +3214,9 @@
           <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
         <div class="hud-status-cluster">
+          <button class="hud-pill hud-lobby-pill" id="btn-hud-lobby" onclick="openArcadeLobby()" title="Return to TapZone Arcade Lobby">
+            <span>← Lobby</span>
+          </button>
           <div class="hud-pill">
             <img src="assets/ui/Icon_Distance.png" alt="Distance">
             <span id="hud-distance-val">1,250 m</span>
@@ -3099,6 +3230,10 @@
             <img src="assets/ui/Icon_Heart.png" alt="Lives">
             <span id="hud-lives-val">3</span>
           </div>
+          <button class="hud-pill hud-audio-pill" id="btn-hud-audio" onclick="toggleMasterAudio()" title="Mute / Unmute Music & SFX">
+            <span id="hud-audio-icon">🔊</span>
+            <span id="hud-audio-text">AUDIO</span>
+          </button>
           <button class="hud-pill hud-motion-pill pulse-glow" id="btn-toggle-motion" onclick="requestMotionPermissionAndEnable()" title="Enable Mobile Phone Tilt Steering">
             <span id="motion-icon">📱</span>
             <span id="motion-status-text">ENABLE TILT</span>
@@ -5810,8 +5945,7 @@
         engineFilter.type = 'lowpass';
         engineFilter.frequency.setValueAtTime(380, ctx.currentTime);
 
-        const soundBtn = document.getElementById('audio-sound');
-        const isMuted = soundBtn && soundBtn.classList.contains('off');
+        const isMuted = isSfxMuted() || adAudioPaused || document.hidden;
         engineGain.gain.setValueAtTime(isMuted ? 0 : 0.055, ctx.currentTime);
 
         engineOsc.connect(engineFilter);
@@ -5827,8 +5961,7 @@
       if (!continuousAudioStarted || !engineOsc) return;
       try {
         const ctx = getAudioCtx();
-        const soundBtn = document.getElementById('audio-sound');
-        const isMuted = !gameActive || (soundBtn && soundBtn.classList.contains('off'));
+        const isMuted = !gameActive || isSfxMuted() || adAudioPaused || document.hidden;
         const targetVol = isMuted ? 0 : ((typeof nitroActive !== 'undefined' && nitroActive) ? 0.09 : 0.055);
         engineGain.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.1);
 
@@ -7912,6 +8045,8 @@
     }
 
     function startGame() {
+      unlockAndStartAudio();
+      requestTiltPermissionOnFirstTap();
       playEngine();
       currentDistance = 0;
       collectedCoins = 0;
@@ -8021,9 +8156,10 @@
     let touchSteerActive = 0;
 
     // Configurable sensor tuning parameters
-    const TILT_DEADZONE = 2.5;  // Degrees around neutral to ignore micro-jitters
+    const TILT_DEADZONE = 3.0;  // Degrees around neutral (±3°) to ignore micro-jitters
     const TILT_MAX = 20.0;      // Degrees for 100% full steering lock
-    const TILT_SMOOTHING = 8.5; // Smoothing interpolation rate
+    const TILT_SMOOTHING = 10.0; // Responsive lerp interpolation rate
+    let tiltPermissionRequestedOnTap = false;
 
     // Telemetry state for Step 3 Diagnostic Overlay
     let tiltDiagnosticsActive = false;
@@ -8048,9 +8184,26 @@
       return location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     }
 
+    function updateRotatePromptVisibility() {
+      let dismissed = false;
+      try {
+        dismissed = sessionStorage.getItem('rr_portrait_dismissed') === '1';
+      } catch (_) {}
+      const isPortraitMobile = window.innerHeight > window.innerWidth && window.innerWidth < 768;
+      if (isPortraitMobile && !dismissed) {
+        document.body.classList.add('show-rotate-prompt');
+      } else {
+        document.body.classList.remove('show-rotate-prompt');
+      }
+    }
+
     function dismissRotatePrompt() {
+      try {
+        sessionStorage.setItem('rr_portrait_dismissed', '1');
+      } catch (_) {}
       document.body.classList.add('dismiss-rotate');
-      setTimeout(onWindowResize, 100);
+      document.body.classList.remove('show-rotate-prompt');
+      setTimeout(onWindowResize, 80);
     }
 
     // Step 2: Robust orientation detection with explicit diagnostic state
@@ -8059,22 +8212,19 @@
       let type = '';
       let source = 'unknown';
 
-      // 1. Standard screen.orientation API
-      if (window.screen && window.screen.orientation) {
-        if (typeof window.screen.orientation.angle === 'number') {
-          angle = window.screen.orientation.angle;
-          source = 'screen.orientation.angle';
-        }
-        if (typeof window.screen.orientation.type === 'string') {
-          type = window.screen.orientation.type;
-          if (source === 'unknown') source = 'screen.orientation.type';
-        }
+      // 1. Check screen.orientation?.angle ?? window.orientation
+      const rawAngle = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number')
+        ? window.screen.orientation.angle
+        : (typeof window.orientation === 'number' ? window.orientation : null);
+      if (rawAngle !== null) {
+        angle = rawAngle;
+        source = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number')
+          ? 'screen.orientation.angle'
+          : 'window.orientation';
       }
-
-      // 2. Fallback to legacy window.orientation (iOS Safari, older Android WebViews)
-      if (source === 'unknown' && typeof window.orientation === 'number') {
-        angle = window.orientation;
-        source = 'window.orientation';
+      if (window.screen && window.screen.orientation && typeof window.screen.orientation.type === 'string') {
+        type = window.screen.orientation.type;
+        if (source === 'unknown') source = 'screen.orientation.type';
       }
 
       // Normalize negative angle (-90 -> 270)
@@ -8403,19 +8553,46 @@
       }
     } catch (_) {}
 
+    function requestTiltPermissionOnFirstTap() {
+      if (tiltPermissionRequestedOnTap || motionControlsActive) return;
+      tiltPermissionRequestedOnTap = true;
+      if (!isSecureContextAvailable() || typeof window.DeviceOrientationEvent === 'undefined') return;
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          DeviceOrientationEvent.requestPermission().then((permission) => {
+            if (permission === 'granted') {
+              updateMotionUI('connecting');
+              motionEventsReceived = false;
+              window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+              window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+              if (sensorVerificationTimer) clearTimeout(sensorVerificationTimer);
+              sensorVerificationTimer = setTimeout(() => {
+                if (!motionEventsReceived) {
+                  window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+                  updateMotionUI(false, "No Sensor");
+                }
+              }, 1500);
+            }
+          }).catch(() => {});
+        } catch (_) {}
+      }
+    }
+
     function onOrientationChange() {
       // Re-calibrate neutral holding angle on orientation change to prevent sudden veering
       isTiltCalibrated = false;
       targetTiltSteer = 0;
       smoothedTiltSteer = 0;
-      // Re-check rotate prompt
-      document.body.classList.remove('dismiss-rotate');
-      setTimeout(onWindowResize, 150);
+      updateRotatePromptVisibility();
+      setTimeout(onWindowResize, 100);
     }
     if (screen.orientation && screen.orientation.addEventListener) {
       screen.orientation.addEventListener('change', onOrientationChange);
     }
     window.addEventListener('orientationchange', onOrientationChange);
+    window.addEventListener('resize', () => {
+      updateRotatePromptVisibility();
+    });
 
     // Auto remove device frame on mobile/tablet viewports on load
     if (window.innerWidth <= 1024 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0)) {
@@ -8572,11 +8749,16 @@
     document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
 
+    let lastWakeSfxTime = 0;
     function startSteer(dir) {
+      const prevDir = touchSteerActive;
       touchSteerActive = dir;
       if (!gameActive) {
         steerDir = 0;
         return;
+      }
+      if (dir !== 0 && prevDir !== dir) {
+        playWakeSteer();
       }
       steerDir = dir;
     }
@@ -8586,6 +8768,43 @@
       if (!keysPressed.left && !keysPressed.right && !motionControlsActive) {
         steerDir = 0;
       }
+    }
+
+    function setupCanvasTouchDrag() {
+      const hud = document.getElementById('screen-hud');
+      if (!hud) return;
+      let dragActive = false;
+      let dragStartX = 0;
+      let dragPointerId = null;
+
+      hud.addEventListener('pointerdown', (e) => {
+        if (!gameActive) return;
+        if (e.target && e.target.closest('button, .hud-pill, .hud-nitro-btn, .hud-steer-btn')) return;
+        dragActive = true;
+        dragStartX = e.clientX;
+        dragPointerId = e.pointerId;
+      });
+
+      hud.addEventListener('pointermove', (e) => {
+        if (!dragActive || e.pointerId !== dragPointerId || !gameActive) return;
+        const dx = e.clientX - dragStartX;
+        if (dx < -14) {
+          startSteer(-1);
+        } else if (dx > 14) {
+          startSteer(1);
+        } else {
+          stopSteer();
+        }
+      });
+
+      const endDrag = (e) => {
+        if (!dragActive || (e.pointerId !== undefined && e.pointerId !== dragPointerId)) return;
+        dragActive = false;
+        dragPointerId = null;
+        stopSteer();
+      };
+      hud.addEventListener('pointerup', endDrag);
+      hud.addEventListener('pointercancel', endDrag);
     }
 
     function setupSteerButton(btnId, dir) {
@@ -8658,23 +8877,303 @@
       setTimeout(onWindowResize, 100);
     }
 
-    function toggleAudio(type) {
-      playClick();
-      const btn = document.getElementById(`audio-${type}`);
-      btn.classList.toggle('off');
-      toast(`${type.toUpperCase()} toggled`);
+    /* ==========================================================
+       SYNTHESIZED WEB AUDIO BGM & SFX (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================== */
+    const AUDIO_MUTE_KEY = 'river_rush_audio_muted';
+    const MUSIC_MUTE_KEY = 'river_rush_music_muted';
+    const SFX_MUTE_KEY = 'river_rush_sfx_muted';
+
+    let audioCtx = null;
+    let masterMuted = false;
+    let musicMuted = false;
+    let sfxMuted = false;
+    let adAudioPaused = false;
+    let bgmStarted = false;
+    let bgmPaused = false;
+    let bgmStepTimer = null;
+    let bgmStepIndex = 0;
+    let bgmMasterGain = null;
+    let waterAmbienceSource = null;
+    let waterAmbienceGain = null;
+
+    try {
+      masterMuted = localStorage.getItem(AUDIO_MUTE_KEY) === '1';
+      musicMuted = localStorage.getItem(MUSIC_MUTE_KEY) === '1';
+      sfxMuted = localStorage.getItem(SFX_MUTE_KEY) === '1';
+    } catch (_) {}
+
+    function isMusicMuted() {
+      return masterMuted || musicMuted;
+    }
+    function isSfxMuted() {
+      return masterMuted || sfxMuted;
     }
 
-    /* ==========================================================
-       SYNTHESIZED WEB AUDIO (ZERO EXTERNAL DEPENDENCIES)
-       ========================================================== */
-    let audioCtx;
+    function syncAudioUI() {
+      const hudBtn = document.getElementById('btn-hud-audio');
+      const hudIcon = document.getElementById('hud-audio-icon');
+      const hudText = document.getElementById('hud-audio-text');
+      const musicBtn = document.getElementById('audio-music');
+      const soundBtn = document.getElementById('audio-sound');
+
+      const allMuted = masterMuted || (musicMuted && sfxMuted);
+      if (hudBtn) hudBtn.classList.toggle('muted', allMuted);
+      if (hudIcon) hudIcon.innerText = allMuted ? '🔇' : '🔊';
+      if (hudText) hudText.innerText = allMuted ? 'MUTED' : 'AUDIO';
+      if (musicBtn) musicBtn.classList.toggle('off', isMusicMuted());
+      if (soundBtn) soundBtn.classList.toggle('off', isSfxMuted());
+    }
+
+    function toggleMasterAudio() {
+      masterMuted = !masterMuted;
+      try {
+        localStorage.setItem(AUDIO_MUTE_KEY, masterMuted ? '1' : '0');
+      } catch (_) {}
+      if (!masterMuted) {
+        musicMuted = false;
+        sfxMuted = false;
+        try {
+          localStorage.setItem(MUSIC_MUTE_KEY, '0');
+          localStorage.setItem(SFX_MUTE_KEY, '0');
+        } catch (_) {}
+        unlockAndStartAudio();
+        playClick();
+      } else {
+        pauseBGM();
+      }
+      syncAudioUI();
+      toast(masterMuted ? '🔇 Audio Muted' : '🔊 Audio On');
+    }
+
+    function toggleAudio(type) {
+      if (type === 'music') {
+        musicMuted = !isMusicMuted();
+        if (!musicMuted) masterMuted = false;
+        try {
+          localStorage.setItem(MUSIC_MUTE_KEY, musicMuted ? '1' : '0');
+          localStorage.setItem(AUDIO_MUTE_KEY, masterMuted ? '1' : '0');
+        } catch (_) {}
+        if (!isMusicMuted()) {
+          unlockAndStartAudio();
+          resumeBGM();
+        } else {
+          pauseBGM();
+        }
+      } else {
+        sfxMuted = !isSfxMuted();
+        if (!sfxMuted) masterMuted = false;
+        try {
+          localStorage.setItem(SFX_MUTE_KEY, sfxMuted ? '1' : '0');
+          localStorage.setItem(AUDIO_MUTE_KEY, masterMuted ? '1' : '0');
+        } catch (_) {}
+      }
+      playClick();
+      syncAudioUI();
+      toast(`${type.toUpperCase()} ${(type === 'music' ? isMusicMuted() : isSfxMuted()) ? 'OFF' : 'ON'}`);
+    }
+
     function getAudioCtx() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended' && !document.hidden && !adAudioPaused) {
+        try { audioCtx.resume(); } catch (_) {}
+      }
       return audioCtx;
     }
 
+    function startWaterAmbience(ctx) {
+      if (waterAmbienceSource || !bgmMasterGain) return;
+      try {
+        const len = ctx.sampleRate * 2;
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.04 * white) / 1.04;
+          data[i] = lastOut * 2.5;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(520, ctx.currentTime);
+        filter.Q.setValueAtTime(0.7, ctx.currentTime);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(bgmMasterGain);
+        src.start();
+        waterAmbienceSource = src;
+        waterAmbienceGain = g;
+      } catch (_) {}
+    }
+
+    // Upbeat tropical/arcade river-racing synth loop (128 BPM, 16-step pattern)
+    const BGM_MELODY = [523.25, 0, 659.25, 783.99, 0, 659.25, 880.00, 0, 783.99, 659.25, 587.33, 659.25, 523.25, 0, 392.00, 440.00];
+    const BGM_BASS   = [130.81, 0, 130.81, 196.00, 146.83, 0, 146.83, 220.00, 164.81, 0, 164.81, 246.94, 146.83, 0, 196.00, 164.81];
+
+    function scheduleBgmStep() {
+      if (!bgmStarted || bgmPaused || isMusicMuted() || adAudioPaused || document.hidden) return;
+      try {
+        const ctx = getAudioCtx();
+        if (ctx.state === 'suspended') return;
+        const now = ctx.currentTime;
+        const step = bgmStepIndex % 16;
+        bgmStepIndex++;
+
+        const melFreq = BGM_MELODY[step];
+        if (melFreq > 0 && bgmMasterGain) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(melFreq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(bgmMasterGain);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        }
+
+        const bassFreq = BGM_BASS[step];
+        if (bassFreq > 0 && bgmMasterGain) {
+          const bOsc = ctx.createOscillator();
+          const bFilter = ctx.createBiquadFilter();
+          const bGain = ctx.createGain();
+          bOsc.type = 'sawtooth';
+          bOsc.frequency.setValueAtTime(bassFreq, now);
+          bFilter.type = 'lowpass';
+          bFilter.frequency.setValueAtTime(420, now);
+          bGain.gain.setValueAtTime(0.001, now);
+          bGain.gain.linearRampToValueAtTime(0.12, now + 0.01);
+          bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          bOsc.connect(bFilter);
+          bFilter.connect(bGain);
+          bGain.connect(bgmMasterGain);
+          bOsc.start(now);
+          bOsc.stop(now + 0.19);
+        }
+      } catch (_) {}
+    }
+
+    function startBGM() {
+      if (isMusicMuted() || adAudioPaused || document.hidden) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!bgmMasterGain) {
+          bgmMasterGain = ctx.createGain();
+          bgmMasterGain.gain.setValueAtTime(0.45, ctx.currentTime);
+          bgmMasterGain.connect(ctx.destination);
+        } else {
+          bgmMasterGain.gain.setTargetAtTime(0.45, ctx.currentTime, 0.08);
+        }
+        startWaterAmbience(ctx);
+        if (!bgmStarted) {
+          bgmStarted = true;
+          bgmPaused = false;
+          if (bgmStepTimer) clearInterval(bgmStepTimer);
+          bgmStepTimer = setInterval(scheduleBgmStep, 117); // ~128 BPM 16th-note pulse
+        } else {
+          bgmPaused = false;
+        }
+      } catch (_) {}
+    }
+
+    function pauseBGM() {
+      bgmPaused = true;
+      try {
+        if (bgmMasterGain && audioCtx) {
+          bgmMasterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
+        }
+      } catch (_) {}
+    }
+
+    function resumeBGM() {
+      if (isMusicMuted() || adAudioPaused || document.hidden) return;
+      if (!bgmStarted) {
+        startBGM();
+        return;
+      }
+      bgmPaused = false;
+      try {
+        const ctx = getAudioCtx();
+        if (bgmMasterGain) {
+          bgmMasterGain.gain.setTargetAtTime(0.45, ctx.currentTime, 0.08);
+        }
+      } catch (_) {}
+    }
+
+    function unlockAndStartAudio() {
+      try {
+        const ctx = getAudioCtx();
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(() => {
+            if (!isMusicMuted() && !adAudioPaused && !document.hidden) startBGM();
+          }).catch(() => {});
+        } else if (!isMusicMuted() && !adAudioPaused && !document.hidden) {
+          startBGM();
+        }
+      } catch (_) {}
+    }
+
+    // Unlock Web Audio BGM on the player's very first tap/interaction
+    ['pointerdown', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, function onFirstInteract() {
+        unlockAndStartAudio();
+        window.removeEventListener(evt, onFirstInteract, true);
+      }, { capture: true, passive: true });
+    });
+
+    // Auto-pause/resume BGM when browser tab becomes hidden or visible
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        pauseBGM();
+        if (audioCtx && audioCtx.state === 'running') {
+          try { audioCtx.suspend(); } catch (_) {}
+        }
+      } else if (!adAudioPaused) {
+        if (audioCtx && audioCtx.state === 'suspended') {
+          try { audioCtx.resume(); } catch (_) {}
+        }
+        resumeBGM();
+      }
+    });
+
+    function playWakeSteer() {
+      if (isSfxMuted() || adAudioPaused) return;
+      const nowMs = Date.now();
+      if (nowMs - lastWakeSfxTime < 180) return;
+      lastWakeSfxTime = nowMs;
+      try {
+        const ctx = getAudioCtx();
+        const len = Math.floor(ctx.sampleRate * 0.12);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(1600, ctx.currentTime + 0.11);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.11, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + 0.12);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
     function playClick() {
+      if (isSfxMuted() || adAudioPaused) return;
       try {
         const ctx = getAudioCtx();
         const osc = ctx.createOscillator();
@@ -8692,6 +9191,7 @@
     }
 
     function playCoin() {
+      if (isSfxMuted() || adAudioPaused) return;
       try {
         const ctx = getAudioCtx();
         const osc = ctx.createOscillator();
@@ -8709,6 +9209,7 @@
     }
 
     function playEngine() {
+      if (isSfxMuted() || adAudioPaused) return;
       try {
         const ctx = getAudioCtx();
         const osc = ctx.createOscillator();
@@ -8726,6 +9227,7 @@
     }
 
     function playCrash() {
+      if (isSfxMuted() || adAudioPaused) return;
       try {
         const ctx = getAudioCtx();
         const bufferSize = ctx.sampleRate * 0.3;
@@ -8751,6 +9253,7 @@
     }
 
     function playNitroSound() {
+      if (isSfxMuted() || adAudioPaused) return;
       try {
         const ctx = getAudioCtx();
         const osc = ctx.createOscillator();
@@ -8770,6 +9273,7 @@
     }
 
     function playUpgradeSound() {
+      if (isSfxMuted() || adAudioPaused) return;
       try {
         const ctx = getAudioCtx();
         const freqs = [330, 440, 554.37, 659.25, 880];
@@ -8836,6 +9340,8 @@
         if (typeof onReward === 'function') onReward(result);
       };
       const blockId = getAdsgramBlockId();
+      adAudioPaused = true;
+      pauseBGM();
       try {
         const adController = sdk.init({ blockId: blockId });
         if (!adController || typeof adController.show !== 'function') {
@@ -8854,6 +9360,9 @@
         toast(msg);
         if (typeof onError === 'function') onError(err);
         return false;
+      } finally {
+        adAudioPaused = false;
+        resumeBGM();
       }
     }
 
@@ -8935,6 +9444,9 @@
       init3D();
       setupSteerButton('btn-steer-l', -1);
       setupSteerButton('btn-steer-r', 1);
+      setupCanvasTouchDrag();
+      updateRotatePromptVisibility();
+      syncAudioUI();
 
       const nitroBtn = document.getElementById('btn-nitro-boost');
       if (nitroBtn) {
