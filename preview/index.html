@@ -6584,6 +6584,60 @@
       }
     }
 
+    const WINNERS_RTDB_URL = 'https://tapzone-arcade-default-rtdb.asia-southeast1.firebasedatabase.app/winners.json';
+    const _reportedWinKeys = new Set();
+    function getPlayerDisplayName() {
+      try {
+        const q = new URLSearchParams(window.location.search).get('uname');
+        if (q && q.trim()) {
+          const clean = q.trim().slice(0, 24);
+          try { localStorage.setItem('tz_verified_name', clean); } catch (_) {}
+          return clean;
+        }
+      } catch (_) {}
+      try {
+        const tgFirst = window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name;
+        if (tgFirst && String(tgFirst).trim()) return String(tgFirst).trim().slice(0, 24);
+      } catch (_) {}
+      try {
+        const lsName = localStorage.getItem('tz_verified_name');
+        if (lsName && lsName.trim() && lsName.trim() !== 'Explorer') return lsName.trim().slice(0, 24);
+      } catch (_) {}
+      return 'Player';
+    }
+    function getPlayerUid() {
+      try {
+        const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+        if (tgId) return String(tgId);
+        const q = new URLSearchParams(window.location.search).get('uid');
+        if (q && q.trim()) return q.trim();
+        const ls = localStorage.getItem('tz_verified_uid');
+        if (ls && ls.trim()) return ls.trim();
+      } catch (_) {}
+      return '';
+    }
+    function reportLiveWinner(gameTitle, rewardText, eventKey) {
+      try {
+        if (!rewardText) return;
+        if (eventKey) {
+          if (_reportedWinKeys.has(eventKey)) return;
+          _reportedWinKeys.add(eventKey);
+        }
+        fetch(WINNERS_RTDB_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: getPlayerDisplayName(),
+            game: gameTitle,
+            reward: String(rewardText).trim(),
+            uid: getPlayerUid(),
+            ts: Date.now(),
+          }),
+          keepalive: true,
+        }).catch(() => {});
+      } catch (_) {}
+    }
+
     function triggerGameOver() {
       gameActive = false;
       steerDir = 0;
@@ -6605,6 +6659,7 @@
         if (typeof updateAllCoinDisplays === 'function') updateAllCoinDisplays();
         const goBankedEl = document.getElementById('go-coins-banked');
         if (goBankedEl) goBankedEl.innerText = collectedCoins.toLocaleString();
+        reportLiveWinner('River Rush', `+${collectedCoins} 🪙`, `rr_run_${Math.floor(currentDistance)}_${collectedCoins}_${Date.now()}`);
       } else {
         const goBankedEl = document.getElementById('go-coins-banked');
         if (goBankedEl) goBankedEl.innerText = '0';
@@ -6904,6 +6959,7 @@
       st.claimed = true;
       SafeStorage.setJSON('river_rush_missions_v1', missionsState);
       addCoins(m.reward);
+      reportLiveWinner('River Rush', `+${m.reward} 🪙`, `rr_mission_${m.id}`);
       toast(`🎯 Claimed +${m.reward} Coins: ${m.title}!`);
       renderMissionsModal();
       updateMissionsBadges();
@@ -6919,6 +6975,7 @@
       st.claimed = true;
       SafeStorage.setJSON('river_rush_daily_v1', dailyState);
       addCoins(c.reward);
+      reportLiveWinner('River Rush', `+${c.reward} 🪙`, `rr_daily_${dailyState.date}_${c.id}`);
       toast(`📅 Claimed +${c.reward} Coins: ${c.title}!`);
       renderMissionsModal();
       updateMissionsBadges();
@@ -6934,6 +6991,7 @@
       st.claimed = true;
       SafeStorage.setJSON('river_rush_achievements_v1', achievementsState);
       addCoins(a.reward);
+      reportLiveWinner('River Rush', `+${a.reward} 🪙`, `rr_ach_${a.id}`);
       toast(`🏆 Claimed +${a.reward} Coins: ${a.title}!`);
       renderMissionsModal();
       updateMissionsBadges();
